@@ -1,0 +1,2 @@
+import * as C from './models_weapons.mjs';import {Pack,packMesh} from './sculptlib.mjs';
+const p=new Pack();p.j.meshes=[];for(const m of [C.cane(1),C.popper(1),C.cork(),C.cracker(1),C.crackerPump(1),C.repeater(1),C.repBarrel(),C.repHand(),C.launcher(1),C.bauble(),C.cane(0),C.popper(0),C.cracker(0),C.crackerPump(0),C.repeater(0),C.launcher(0)])p.j.meshes.push(packMesh(p,m.build()));p.save('../assets/weapons.pack');
