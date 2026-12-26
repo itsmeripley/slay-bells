@@ -32,7 +32,7 @@ export class Enemies{
   losTo(e,p){_a.copy(e.p).setY(e.p.y+(e.crawl?.4:e.d.eye*e.s));return this.g.lv.world.clear(_a,p);}
   update(dt){const g=this.g,pl=g.pl,W=g.lv.world,L=this.list;if(this.spawnQ){for(const q of this.spawnQ){const e=this.spawn(q.k,q.x,q.z,q.o);e.st='chase';e.cd=rnd(.6,1.4);e.kb.set(rnd(-3,3),0,rnd(-3,3));}this.spawnQ=null;}
     let heat=0;for(let i=L.length-1;i>=0;i--){const e=L[i],d=e.d;e.t+=dt;e.flash=max(0,e.flash-dt*7);e.mat.userData.U.uFlash.value=e.flash;const pd=hypot(pl.p.x-e.p.x,pl.p.z-e.p.z);
-      if(e.dead){if(e.k==='krampus'){g.boss.dying(e,dt);if(e.gone){this.drop(i);}continue;}const k=e.t/.75;if(k>1||!e.vis){this.drop(i);continue;}e.mat.userData.U.uDis.value=cl((k-.25)*1.35);e.p.y=max(W.support(e.p.x,e.p.z,.1,e.p.y+.5),e.p.y-4*dt);this.pose(e,dt);e.mesh.visible=pd>1.6;continue;}
+      if(e.dead){if(e.k==='krampus'){g.boss.dying(e,dt);if(e.gone){this.drop(i);}continue;}const k=e.t/.75;if(k>1||!e.vis){this.drop(i);continue;}e.mat.userData.U.uDis.value=cl((k-.25)*1.35);e.p.y=max(W.support(e.p.x,e.p.z,.1,e.p.y+.5),e.p.y-4*dt);this.pose(e,dt);e.mesh.visible=pd>1+e.r*2.4;continue;}
       if(e.spawnT>0){e.spawnT-=dt;e.mat.userData.U.uDis.value=cl(e.spawnT*1.8);}else e.mat.userData.U.uDis.value=0;
       // awareness
       e.lt-=dt;const T=e.target&&!e.target.dead&&e.tT>0?e.target:null;e.tT-=dt;if(!T)e.target=null;const tp=T?_b.copy(T.p).setY(T.p.y+T.h*.6):_b.copy(pl.p).setY(pl.p.y+1.35);if(e.lt<=0){e.lt=.14+Math.random()*.1;const D=e.p.distanceTo(tp);e.see=D<(e.st==='idle'?21:46)&&this.losTo(e,tp)&&!pl.dead;if(e.st==='idle'&&e.see&&!g.passive){const f=(tp.x-e.p.x)*sin(e.yaw)+(tp.z-e.p.z)*cos(e.yaw);if(f>-.2*D||D<6)this.wake(e);}}
