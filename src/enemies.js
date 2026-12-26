@@ -19,7 +19,7 @@ export class Enemies{
   noise(p,r){const nav=this.g.nav;for(const e of this.list)if(e.st==='idle'){const k=nav.near(e.p.x,e.p.z,e.p.y);if(k>=0&&nav.d[k]<r*2)this.wake(e);}}
   // nearest enemy hit by a ray; returns {e,t,head}
   ray(o,d,mx,skip){let best=null,bt=mx;for(const e of this.list){if(e.dead||e===skip)continue;const x=o.x-e.p.x,z=o.z-e.p.z,R=e.r*1.12,A=d.x*d.x+d.z*d.z,B=x*d.x+z*d.z,C=x*x+z*z-R*R;let t=-1;if(A>1e-9){const D=B*B-A*C;if(D<0)continue;const q=Math.sqrt(D);t=(-B-q)/A;if(t<0)t=C<0?0:-1;if(t<0)continue;const t2=(-B+q)/A;let y=o.y+d.y*t-e.p.y;const hh=e.crawl?.8:e.h;if(y<0||y>hh){/* came in over the top */const ty=((y>hh?hh:0)+e.p.y-o.y)/d.y;if(!(ty>t&&ty<t2))continue;t=ty;y=o.y+d.y*t-e.p.y;}if(t<bt){bt=t;best={e,t,head:y>hh*.72&&e.k!=='tree'};}}}return best;}
-  hurt(e,dmg,o={}){if(e.dead||e.spawnT>.3)return;const g=this.g;if(e.st==='idle'){dmg*=1.5;this.wake(e);}if(o.head)dmg*=e.k==='krampus'?1.3:1.6;if(o.by===undefined)dmg*=g.pl.pow.brandy>0?2:1;if(e.k==='krampus'&&e.inv>0)dmg*=.15;e.hp-=dmg;e.flash=1;const k=o.k??2.2;if(o.d&&e.d.spd&&e.k!=='krampus'){e.kb.x+=o.d.x*k;e.kb.z+=o.d.z*k;}
+  hurt(e,dmg,o={}){if(e.dead||e.spawnT>.3)return;const g=this.g;if(e.st==='idle'){dmg*=1.5;this.wake(e);}if(o.head)dmg*=e.k==='krampus'?1.3:1.6;if(o.by===undefined)dmg*=g.pl.pow.brandy>0?2:1;if(e.k==='krampus'&&e.inv>0)dmg*=.15;e.hp-=dmg;e.flash=Math.max(e.flash,dmg>13?1:.3);const k=o.k??2.2;if(o.d&&e.d.spd&&e.k!=='krampus'){e.kb.x+=o.d.x*k;e.kb.z+=o.d.z*k;}
     if(e.hp<=0){this.kill(e,o,dmg);return;}
     if(o.by&&o.by!==e&&o.by.k!==e.k&&!o.by.dead){e.target=o.by;e.tT=6;}
     if(e.k==='ginger'&&!e.crawl&&e.hp<e.maxhp*.42){e.crawl=true;e.hp=max(e.hp,24);e.st='pain';e.t=0;g.snd('ginger_die',{pos:e.p,v:.6});for(const s of[.18,-.18])g.fx.gib('g_cookie',_a.copy(e.p).setY(e.p.y+.4),4);g.fx.burst(_a,12,{t:3,add:0,c:'#9c5a26',lit:1,s0:.02,s1:.05,g:8,v1:3});return;}
@@ -32,7 +32,7 @@ export class Enemies{
   losTo(e,p){_a.copy(e.p).setY(e.p.y+(e.crawl?.4:e.d.eye*e.s));return this.g.lv.world.clear(_a,p);}
   update(dt){const g=this.g,pl=g.pl,W=g.lv.world,L=this.list;if(this.spawnQ){for(const q of this.spawnQ){const e=this.spawn(q.k,q.x,q.z,q.o);e.st='chase';e.cd=rnd(.6,1.4);e.kb.set(rnd(-3,3),0,rnd(-3,3));}this.spawnQ=null;}
     let heat=0;for(let i=L.length-1;i>=0;i--){const e=L[i],d=e.d;e.t+=dt;e.flash=max(0,e.flash-dt*7);e.mat.userData.U.uFlash.value=e.flash;const pd=hypot(pl.p.x-e.p.x,pl.p.z-e.p.z);
-      if(e.dead){if(e.k==='krampus'){g.boss.dying(e,dt);if(e.gone){this.drop(i);}continue;}const k=e.t/.75;if(k>1||!e.vis){this.drop(i);continue;}e.mat.userData.U.uDis.value=cl((k-.25)*1.35);e.p.y=max(W.support(e.p.x,e.p.z,.1,e.p.y+.5),e.p.y-4*dt);this.pose(e,dt);continue;}
+      if(e.dead){if(e.k==='krampus'){g.boss.dying(e,dt);if(e.gone){this.drop(i);}continue;}const k=e.t/.75;if(k>1||!e.vis){this.drop(i);continue;}e.mat.userData.U.uDis.value=cl((k-.25)*1.35);e.p.y=max(W.support(e.p.x,e.p.z,.1,e.p.y+.5),e.p.y-4*dt);this.pose(e,dt);e.mesh.visible=pd>1.6;continue;}
       if(e.spawnT>0){e.spawnT-=dt;e.mat.userData.U.uDis.value=cl(e.spawnT*1.8);}else e.mat.userData.U.uDis.value=0;
       // awareness
       e.lt-=dt;const T=e.target&&!e.target.dead&&e.tT>0?e.target:null;e.tT-=dt;if(!T)e.target=null;const tp=T?_b.copy(T.p).setY(T.p.y+T.h*.6):_b.copy(pl.p).setY(pl.p.y+1.35);if(e.lt<=0){e.lt=.14+Math.random()*.1;const D=e.p.distanceTo(tp);e.see=D<(e.st==='idle'?21:46)&&this.losTo(e,tp)&&!pl.dead;if(e.st==='idle'&&e.see&&!g.passive){const f=(tp.x-e.p.x)*sin(e.yaw)+(tp.z-e.p.z)*cos(e.yaw);if(f>-.2*D||D<6)this.wake(e);}}

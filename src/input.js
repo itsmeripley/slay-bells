@@ -5,7 +5,7 @@ export class Input{
     addEventListener('mousemove',e=>{if(!this.locked)return;/* ignore the odd huge jump some browsers report */if(Math.abs(e.movementX)>400||Math.abs(e.movementY)>400)return;this.dx+=e.movementX;this.dy+=e.movementY;});
     el.addEventListener('mousedown',e=>{if(this.touch)return;if(!this.locked){if(this.on)this.lock();return;}if(e.button===0){this.fire=true;this.pressed.add('Fire');}});addEventListener('mouseup',e=>{if(e.button===0)this.fire=false;});
     addEventListener('wheel',e=>{if(this.locked)this.wheel+=Math.sign(e.deltaY);},{passive:true});addEventListener('contextmenu',e=>{if(this.on)e.preventDefault();});
-    document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===el;if(this.locked&&!l&&this.on)this.cb.unlock&&this.cb.unlock();this.locked=l;if(!l)this.fire=false;});
+    document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===el;if(this.locked&&!l&&this.on)this.cb.unlock&&this.cb.unlock();this.locked=l;if(!l)this.fire=false;/* a lock granted late must not trap the pointer in a menu */if(l&&!this.on)document.exitPointerLock();});
     this.stick=null;this.look=null;this.setupTouch();}
   lock(){if(this.touch)return;try{const p=this.el.requestPointerLock({unadjustedMovement:true});if(p&&p.catch)p.catch(()=>{try{const q=this.el.requestPointerLock();q&&q.catch&&q.catch(()=>{});}catch(e){}});}catch(e){try{this.el.requestPointerLock();}catch(_){}}}
   unlock(){if(document.pointerLockElement)document.exitPointerLock();}
