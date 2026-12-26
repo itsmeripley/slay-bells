@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SLAY BELLS</title>
+<meta name="description" content="11pm, Christmas Eve. Krampus has the workshop. You are Santa, and you are armed. A free first person shooter in your browser.">
+<meta property="og:title" content="SLAY BELLS">
+<meta property="og:description" content="You are Santa. Krampus has the workshop. Free first person shooter, plays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://itsmeripley.github.io/slay-bells/">
+<meta property="og:image" content="https://itsmeripley.github.io/slay-bells/media/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://itsmeripley.github.io/slay-bells/media/cover.jpg">
+<meta name="theme-color" content="#060a14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 4c6 0 8 5 8 11l3 7H5l3-7C8 9 10 4 16 4z' fill='%23e8b23c'/><circle cx='16' cy='25' r='3.4' fill='%23b8141c'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div><div id="hitm"><i></i><i></i><i></i><i></i></div>
+  <canvas id="dmg" width="440" height="440"></canvas>
+  <div id="obj"></div>
+  <div id="tr"><div id="clock">11:00</div><div id="keys"></div></div>
+  <div id="bossb"><span></span><div><i></i></div></div>
+  <div id="say"></div><div id="hint"></div><div id="note"></div>
+  <div id="lvl"><h2></h2><p></p></div>
+  <div id="bl"><div class="num" id="hp">100</div><div class="bars"><div class="bar h"><i></i></div><div class="bar a"><i></i></div></div><div id="arn"></div></div>
+  <div id="br"><div id="wn">Cork Popper</div><div class="num" id="am">45</div><div id="ws"></div></div>
+  <div id="pow"></div>
+  <canvas id="map" class="hide"></canvas>
+  <div id="perf"></div>
+</div>
+<div id="touch" class="hide">
+  <div id="stick"><div id="nub"></div></div>
+  <button data-b="fire" class="fire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6"/></svg></button>
+  <button data-b="jump" class="jump">JUMP</button><button data-b="use" class="use">USE</button>
+  <button data-b="prev" class="prev" aria-label="Previous weapon"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-b="next" class="next" aria-label="Next weapon"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button data-b="map" class="mapb">MAP</button><button data-b="pause" class="pauseb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<div id="boot" class="screen"><h1 class="wm">SLAY BELLS</h1><div class="load"><i id="pg"></i></div><p id="lt">Waking the elves</p></div>
+<div id="title" class="screen hide"><div class="menu" id="m0"><p class="tag">11pm, Christmas Eve. Krampus has the workshop.</p><button class="big" data-a="new">Play</button><button data-a="cont" id="cont">Choose level</button><button data-a="set">Settings</button><button data-a="help">Controls</button></div>
+  <div class="menu hide" id="m1"><p class="tag">Have you been good this year?</p><button data-d="nice"><b>Nice</b><span>Fewer enemies, gentler hits</span></button><button class="big" data-d="naughty"><b>Naughty</b><span>The way it was meant to be</span></button><button data-d="krampus"><b>Krampus</b><span>Fast, angry and everywhere</span></button><button class="back" data-a="back">Back</button></div>
+  <div class="menu hide" id="m2"><p class="tag">Choose a level</p><div id="lvs"></div><button class="back" data-a="back">Back</button></div></div>
+<div id="settings" class="screen dim hide"><div class="panel"><h2>Settings</h2>
+  <label>Graphics<select id="s_q"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+  <label>Volume<input type="range" id="s_vol" min="0" max="1" step=".05"></label><label>Music<input type="range" id="s_mus" min="0" max="1" step=".05"></label>
+  <label>Look sensitivity<input type="range" id="s_sens" min=".2" max="2.6" step=".05"></label>
+  <label>Screen shake<input type="checkbox" id="s_shake"></label><label>Reduced flashing<input type="checkbox" id="s_flash"></label><label>Invert look<input type="checkbox" id="s_inv"></label>
+  <button class="big" data-a="setok">Done</button></div></div>
+<div id="help" class="screen dim hide"><div class="panel"><h2>Controls</h2><div class="desk"><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</p><p><kbd>Mouse</kbd> Look and fire</p><p><kbd>Space</kbd> Jump</p><p><kbd>1</kbd> to <kbd>5</kbd> or wheel. Change weapon</p><p><kbd>E</kbd> Push things</p><p><kbd>Tab</kbd> Map</p><p><kbd>Esc</kbd> Pause</p></div><div class="mob"><p>Left side: move</p><p>Right side: drag to aim</p><p>Buttons: fire, jump, use, change weapon</p><p>Aim help is on for touch</p></div><button class="big" data-a="helpok">Got it</button></div></div>
+<div id="pause" class="screen dim hide"><div class="menu"><h2>Paused</h2><button class="big" data-a="resume">Resume</button><button data-a="set">Settings</button><button data-a="retry">Restart level</button><button data-a="quit">Quit to title</button></div></div>
+<div id="dead" class="screen dim hide"><div class="menu"><h2 id="dt">You got sleighed</h2><p class="tag" id="dk"></p><button class="big" data-a="again">Try again</button><button data-a="retry">Restart level</button><button data-a="quit">Quit to title</button></div></div>
+<div id="stats" class="screen dim hide"><div class="panel"><h2 id="st">Level clear</h2><table id="sb"></table><button class="big" data-a="next">Next level</button></div></div>
+<div id="win" class="screen dim hide"><div class="panel"><h2>Christmas is saved</h2><p class="tag" id="wt"></p><table id="wb"></table><button class="big" data-a="quit">Back to title</button></div></div>
+<div id="rot"><p>Turn your phone sideways to play</p></div>
+<script type="module" src="./src/main.js"></script>
+<noscript>SLAY BELLS needs JavaScript.</noscript>
+</body></html>
